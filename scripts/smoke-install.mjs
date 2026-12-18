@@ -130,13 +130,14 @@ try {
   assert.deepEqual(installedManifest.browser, {
     './source-map-support.js': './browser-source-map-support.js'
   })
+  // trace-mapping is an exact alias; its own dependencies are caret ranges that float with upstream patch releases
   for (const [name, version] of [
-    ['@jridgewell/trace-mapping', '1.0.2'],
-    ['@jridgewell/resolve-uri', '3.1.2'],
-    ['@jridgewell/sourcemap-codec', '1.6.0']
+    ['@jridgewell/trace-mapping', /^1\.0\.2$/],
+    ['@jridgewell/resolve-uri', /^3\./],
+    ['@jridgewell/sourcemap-codec', /^1\./]
   ]) {
     const manifest = JSON.parse(await readFile(path.join(temporary, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'))
-    assert.equal(manifest.version, version)
+    assert.match(manifest.version, version)
   }
 } finally {
   if (tarball) await rm(tarball, { force: true })
